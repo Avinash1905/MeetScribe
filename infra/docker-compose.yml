@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    container_name: meetscribe-api
+    ports:
+      - "8000:8000"
+    environment:
+      MEETSCRIBE_ENV: development
+      MEETSCRIBE_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
+      MEETSCRIBE_LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  ui:
+    image: node:20-alpine
+    container_name: meetscribe-ui
+    working_dir: /workspace/frontend
+    volumes:
+      - ../frontend:/workspace/frontend
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
