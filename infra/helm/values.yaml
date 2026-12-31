@@ -1,0 +1,46 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/example/meetscribe
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  hosts:
+    - host: meetscribe.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+env:
+  MEETSCRIBE_ENV: production
+  MEETSCRIBE_LOG_LEVEL: info
+  MEETSCRIBE_RATE_LIMIT_CAPACITY: "120"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 75
+
+retention:
+  audioDays: 90
+  transcriptDays: 365
+  auditLogDays: 730
+  piiRedactionEnabled: true
